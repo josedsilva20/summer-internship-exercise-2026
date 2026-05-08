@@ -2,6 +2,9 @@ package com.premiumminds.internship.taskscheduler;
 
 import java.util.Collection;
 import java.util.Set;
+
+import com.premiumminds.internship.exceptions.HasLinearDependencyException;
+
 import java.util.HashSet;
 
 public class Task {
@@ -44,12 +47,12 @@ public class Task {
         this.status = status;
     }
 
-    public boolean hasCircularDependency(Collection<Task> tasks){
+    public boolean isDependencyValid(Collection<Task> tasks) throws HasLinearDependencyException{
         for (Task task: tasks){
             if (task.getDependencies().contains(this.getId()))
-                return true;
+                throw new HasLinearDependencyException("Circular dependency in task " + task.getId());
         }
-        return false;
+        return true;
     }
 
     @Override

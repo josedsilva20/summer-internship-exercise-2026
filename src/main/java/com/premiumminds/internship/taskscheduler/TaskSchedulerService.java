@@ -15,6 +15,7 @@ public class TaskSchedulerService implements ITaskSchedulerService {
         TreeSet<Task> tasksTree = new TreeSet<>(new TaskByDependenciesAndPriorityComparator());
         Iterator<Task> iterator =  tasksTree.iterator();
         List<Task> result = new ArrayList<>();
+        List<String> errors = new ArrayList<>();
 
         tasksTree.addAll(tasks);
 
@@ -23,12 +24,16 @@ public class TaskSchedulerService implements ITaskSchedulerService {
             try{
                 if (tsk.isDependencyValid(tasksTree)){
                     result.add(tsk);
-                    iterator.remove();
                 }             
             }
             catch(HasLinearDependencyException hcde){
-                throw new IllegalArgumentException(hcde.getMessage());
+                errors.add(hcde.getMessage());
+                iterator.remove();
             }
+        }
+
+        if (!errors.isEmpty()) {
+            throw new IllegalArgumentException(String.join("\n", errors));
         }
 
         return result;
